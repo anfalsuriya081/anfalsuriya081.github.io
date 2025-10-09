@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Learn PHP: From Basic to Advance</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Custom scrollbar for a cleaner look */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1f2937;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #4b5563;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #6b7280;
+        }
+        /* Syntax Highlighting Styles */
+        pre {
+            background-color: #1e293b;
+            color: #e2e8f0;
+            padding: 1.5rem;
+            border-radius: 0.5rem;
+            overflow-x: auto;
+            position: relative;
+        }
+        code.php .keyword { color: #f97583; }
+        code.php .variable { color: #a3bffa; }
+        code.php .string { color: #a5d6ff; }
+        code.php .comment { color: #7f8ea3; }
+        code.php .function { color: #e1aaff; }
+        code.php .number { color: #79c0ff; }
+        code.php .operator { color: #f97583; }
+        .copy-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background-color: #334155;
+            color: #cbd5e1;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        pre:hover .copy-btn {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-300">
+
+    <div class="flex flex-col md:flex-row min-h-screen">
+        <!-- Sidebar -->
+        <aside id="sidebar" class="w-full md:w-64 lg:w-72 bg-gray-800 p-6 space-y-4 fixed md:relative -translate-x-full md:translate-x-0 h-screen overflow-y-auto transition-transform duration-300 ease-in-out z-30">
+            <h1 class="text-2xl font-bold text-white">PHP Learning Path</h1>
+            <div class="relative">
+                <input type="text" id="search-bar" class="w-full bg-gray-700 text-white rounded-md p-2 pl-8 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Search topics...">
+                <svg class="w-4 h-4 absolute top-1/2 left-2 -translate-y-1/2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+            </div>
+            <nav id="navigation" class="space-y-2"></nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 p-6 md:p-10 ml-0 md:ml-0">
+            <!-- Mobile header -->
+            <div class="md:hidden flex justify-between items-center mb-6">
+                <h1 class="text-2xl font-bold text-white">PHP Guide</h1>
+                <button id="menu-toggle" class="p-2 rounded-md hover:bg-gray-700">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+                </button>
+            </div>
+            <div id="content-display" class="space-y-8">
+                <!-- Content will be injected here -->
+            </div>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // --- DATA ---
+            const topics = [
+                {
+                    category: 'Getting Started',
+                    items: [
+                        { id: 'intro', title: 'Introduction to PHP' },
+                        { id: 'setup', title: 'Environment Setup' },
+                        { id: 'syntax', title: 'Basic Syntax' },
+                    ]
+                },
+                {
+                    category: 'Fundamentals',
+                    items: [
+                        { id: 'variables', title: 'Variables & Constants' },
+                        { id: 'data-types', title: 'Data Types' },
+                        { id: 'operators', title: 'Operators' },
+                        { id: 'control-structures', title: 'Control Structures' },
+                    ]
+                },
+                {
+                    category: 'Core Concepts',
+                    items: [
+                        { id: 'functions', title: 'Functions' },
+                        { id: 'arrays', title: 'Arrays' },
+                        { id: 'strings', title: 'String Manipulation' },
+                        { id: 'forms', title: 'Handling Forms' },
+                        { id: 'superglobals', title: 'Superglobals' },
+                    ]
+                },
+                {
+                    category: 'Object-Oriented PHP',
+                    items: [
+                        { id: 'oop-intro', title: 'Intro to OOP' },
+                        { id: 'oop-inheritance', title: 'Inheritance' },
+                        { id: 'oop-advanced', title: 'Advanced OOP' },
+                    ]
+                },
+                {
+                    category: 'Advanced Topics',
+                    items: [
+                        { id: 'databases', title: 'Database Interaction (PDO)' },
+                        { id: 'sessions', title: 'Sessions & Cookies' },
+                        { id: 'files', title: 'File Handling' },
+                        { id: 'errors', title: 'Error Handling' },
+                        { id: 'composer', title: 'Composer & Dependencies' },
+                        { id: 'security', title: 'Security Best Practices' },
+                    ]
+                }
+            ];
+
+            const content = {
+                'intro': {
+                    title: 'Introduction to PHP',
+                    html: `
+                        <h2 class="text-3xl font-bold text-white mb-4">What is PHP?</h2>
+                        <p class="text-lg text-gray-400 mb-6">PHP stands for "PHP: Hypertext Preprocessor." It's a widely-used, open-source scripting language especially suited for web development and can be embedded into HTML.</p>
+                        
+                        <h3 class="text-2xl font-semibold text-white mb-3">Why Learn PHP?</h3>
+                        <ul class="list-disc list-inside space-y-2 text-gray-400 mb-6">
+                            <li><strong>Widely Used:</strong> Powers a huge portion of the web, including platforms like WordPress, Facebook, and Wikipedia.</li>
+                            <li><strong>Beginner-Friendly:</strong> The syntax is relatively easy to pick up for newcomers.</li>
+                            <li><strong>Large Community:</strong> Extensive documentation and a massive community mean you'll always find help.</li>
+                            <li><strong>Database Integration:</strong> Excellent support for a wide range of databases, most notably MySQL.</li>
+                            <li><strong>Cost-Effective:</strong> PHP is free and open-source.</li>
+                        </ul>
+
+                        <h3 class="text-2xl font-semibold text-white mb-3">What can PHP do?</h3>
+                        <p class="text-gray-400 mb-6">PHP runs on the server, allowing it to perform tasks that client-side languages like JavaScript cannot. It can generate dynamic page content, create, open, read, write, and close files on the server, collect form data, send and receive cookies, and interact with databases.</p>
+                        
+                        <div class="code-block">
+                        <pre><button class="copy-btn">Copy</button><code class="php language-php">
+<span class="comment">// A simple PHP script embedded in HTML</span>
+&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;
+    &lt;title&gt;My First PHP Page&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;h1&gt;&lt;?php <span class="keyword">echo</span> <span class="string">"Hello, World!"</span>; ?&gt;&lt;/h1&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+                        </code></pre>
+                        </div>
+                    `
+                },
+                'setup': {
+                    title: 'Environment Setup',
+                    html: `
+                        <h2 class="text-3xl font-bold text-white mb-4">Setting Up a Local Development Environment</h2>
+                        <p class="text-lg text-gray-400 mb-6">To run PHP scripts, you need a web server, PHP itself, and a database (like MySQL). The easiest way to get all three is by using a pre-packaged software stack.</p>
+
+                        <h3 class="text-2xl font-semibold text-white mb-3">Popular Software Stacks</h3>
+                        <ul class="list-disc list-inside space-y-3 text-gray-400">
+                            <li><strong>XAMPP (Cross-Platform, Apache, MariaDB, PHP, Perl):</strong> A very popular choice for Windows, macOS, and Linux. It's easy to install and manage.</li>
+                            <li><strong>MAMP (Mac, Apache, MySQL, PHP):</strong> Originally for macOS, but now available for Windows too.</li>
+                            <li><strong>WAMP (Windows, Apache, MySQL, PHP):</strong> A Windows-specific stack.</li>
+                            <li><strong>LAMP (Linux, Apache, MySQL, PHP):</strong> The classic stack for Linux servers.</li>
+                            <li><strong>Docker:</strong> A modern, container-based approach that provides excellent isolation and consistency across different machines. Ideal for more advanced users.</li>
+                        </ul>
+
+                        <h3 class="text-2xl font-semibold text-white mt-8 mb-3">Installation Steps (using XAMPP as an example)</h3>
+                        <ol class="list-decimal list-inside space-y-2 text-gray-400 mb-6">
+                            <li>Download XAMPP from the official Apache Friends website.</li>
+                            <li>Run the installer and follow the on-screen instructions.</li>
+                            <li>Once installed, open the XAMPP Control Panel.</li>
+                            <li>Start the "Apache" and "MySQL" services.</li>
+                            <li>Place your PHP files in the <code>htdocs</code> directory inside your XAMPP installation folder.</li>
+                            <li>Open your web browser and navigate to <code>http://localhost/your_file_name.php</code> to see your script in action.</li>
+                        </ol>
+
+                        <h3 class="text-2xl font-semibold text-white mt-8 mb-3">Checking your PHP Installation</h3>
+                        <p class="text-gray-400 mb-4">Create a file named <code>info.php</code> in your <code>htdocs</code> directory with the following content. When you visit <code>http://localhost/info.php</code>, you should see a detailed page with your PHP configuration.</p>
+                        <div class="code-block">
+                        <pre><button class="copy-btn">Copy</button><code class="php language-php">
+&lt;?php
+<span class="comment">// This function outputs detailed information about the PHP installation</span>
+<span class="function">phpinfo</span>();
+?&gt;
+                        </code></pre>
+                        </div>
+                    `
+                },
+                 'syntax': {
+                    title: 'Basic Syntax',
+                    html: `
+                        <h2 class="text-3xl font-bold text-white mb-4">PHP Basic Syntax</h2>
+                        <p class="text-lg text-gray-400 mb-6">A PHP script is executed on the server, and the plain HTML result is sent back to the browser. A PHP script can be placed anywhere in the document.</p>
+
+                        <h3 class="text-2xl font-semibold text-white mb-3">PHP Tags</h3>
+                        <p class="text-gray-400 mb-4">A PHP script starts with <code>&lt;?php</code> and ends with <code>?&gt;</code>.</p>
+                        <div class="code-block">
+                        <pre><button class="copy-btn">Copy</button><code class="php language-php">
+&lt;?php
+<span class="comment">// PHP code goes here</span>
+?&gt;
+                        </code></pre>
+                        </div>
+
+                        <h3 class="text-2xl font-semibold text-white mt-8 mb-3">Statements and Semicolons</h3>
+                        <p class="text-gray-400 mb-4">In PHP, each statement must end with a semicolon (<code>;</code>). This tells the PHP parser where one instruction ends and the next one begins.</p>
+                        <div class="code-block">
+                        <pre><button class="copy-btn">Copy</button><code class="php language-php">
+&lt;?php
+<span class="keyword">echo</span> <span class="string">"Hello World"</span>;
+<span class="variable">$color</span> = <span class="string">"red"</span>;
+<span class="keyword">echo</span> <span class="string">"My car is "</span> . <span class="variable">$color</span>;
+?&gt;
+                        </code></pre>
+                        </div>
+
+                        <h3 class="text-2xl font-semibold text-white mt-8 mb-3">Comments in PHP</h3>
+                        <p class="text-gray-400 mb-4">Comments are parts of the code that are ignored by the PHP engine. They are used to explain the code to humans.</p>
+                        <div class="code-block">
+                        <pre><button class="copy-btn">Copy</button><code class="php language-php">
+&lt;?php
+<span class="comment">// This is a single-line comment</span>
+
+<span class="comment"># This is also a single-line comment</span>
+
+<span class="comment">/*
+This is a multi-line comment block.
+It can span across several lines.
+*/</span>
+<span class="keyword">echo</span> <span class="string">"Comments are useful!"</span>;
+?&gt;
+                        </code></pre>
+                        </div>
+                    `
+                },
+                'variables': {
+                    title: 'Variables & Constants',
+                    html: `
+                        <h2 class="text-3xl font-bold text-white mb-4">PHP Variables</h2>
+                        <p class="text-lg text-gray-400 mb-6">Variables are "containers" for storing information.</p>
+                        <ul class="list-disc list-inside space-y-2 text-gray-400 mb-6">
+                            <li>A variable starts with the <code>$</code> sign, followed by the name of the variable.</li>
+                            <li>A variable name must start with a letter or the underscore character.</li>
+                            <li>A variable name cannot start with a number.</li>
+                            <li>A variable name can only contain alpha-numeric characters and underscores (A-z, 0-9, and _ ).</li>
+                            <li>Variable names are case-sensitive (<code>$age</code> and <code>$AGE</code> are two different variables).</li>
+                        </ul>
+                        <div class="code-block">
+                        <pre><button class="copy-btn">Copy</button><code class="php language-php">
+&lt;?php
+<span class="variable">$greeting</span> = <span class="string">"Hello, PHP learner!"</span>;
+<span class="variable">$number</span> = <span class="number">100</span>;
+<span class="variable">$float_number</span> = <span class="number">10.5</span>;
+
+<span class="keyword">echo</span> <span class="variable">$greeting</span>;
+<span class="keyword">echo</span> <span class="string">"&lt;br&gt;"</span>;
+<span class="keyword">echo</span> <span class="variable">$number</span>;
+?&gt;
+                        </code></pre>
+                        </div>
+
+                        <h2 class="text-3xl font-bold text-white mt-8 mb-4">PHP Constants</h2>
+                        <p class="text-lg text-gray-400 mb-6">Constants are like variables, except that once they are defined, they cannot be changed or undefined. They are useful for storing data that doesn't change, like configuration settings.</p>
+                        <p class="text-gray-400 mb-4">Use the <code>define()</code> function to create a constant. By convention, constant names are written in uppercase.</p>
+                        <div class="code-block">
+                        <pre><button class="copy-btn">Copy</button><code class="php language-php">
+&lt;?php
+<span class="function">define</span>(<span class="string">"SITE_URL"</span>, <span class="string">"https://www.example.com"</span>);
+<span class="function">define</span>(<span class="string">"DATABASE_NAME"</span>, <span class="string">"my_app_db"</span>);
+
+<span class="keyword">echo</span> <span class="string">'Visit us at: '</span> . SITE_URL;
+?&gt;
+                        </code></pre>
+                        </div>
+                    `
+                },
+                'data-types': {
+                    title: 'Data Types',
+                    html: `
+                        <h2 class="text-3xl font-bold text-white mb-4">PHP Data Types</h2>
+                        <p class="text-lg text-gray-400 mb-6">PHP supports the following data types:</p>
+                        <ul class="list-disc list-inside space-y-2 text-gray-400 mb-6">
+                            <li><strong>String:</strong> A sequence of characters.</li>
+                            <li><strong>Integer:</strong> A non-decimal number.</li>
+                            <li><strong>Float (or Double):</strong> A number with a decimal point.</li>
+                            <li><strong>Boolean:</strong> Represents two states: TRUE or FALSE.</li>
+                            <li><strong>Array:</strong> Stores multiple values in one single variable.</li>
+                            <li><strong>Object:</strong> An instance of a class.</li>
+                            <li><strong>NULL:</strong> A special data type which can have only one value: NULL.</li>
+                            <li><strong>Resource:</strong> A special variable, holding a reference to an external resource (like a database connection).</li>
+                        </ul>
+                        <p class="text-gray-400 mb-4">PHP is a loosely typed language, which means you don't need to declare the data type of a variable; PHP automatically converts the variable to the correct data type, depending on its value.</p>
+                        <div class="code-block">
+                        <pre><button class="copy-btn">Copy</button><code class="php language-php">
+&lt;?php
+<span class="variable">$name</span> = <span class="string">"John Doe"</span>;         <span class="comment">// String</span>
+<span class="variable">$age</span> = <span class="number">25</span>;                 <span class="comment">// Integer</span>
+<span class="variable">$price</span> = <span class="number">19.99</span>;            <span class="comment">// Float</span>
+<span class="variable">$is_admin</span> = <span class="keyword">true</span>;       <span class="comment">// Boolean</span>
+<span class="variable">$hobbies</span> = [<span class="string">'reading'</span>, <span class="string">'coding'</span>]; <span class="comment">// Array</span>
+<span class="variable">$car</span> = <span class="keyword">null</span>;               <span class="comment">// NULL</span>
+
+<span class="comment">// var_dump() is a useful function to see the data type and value</span>
+<span class="function">var_dump</span>(<span class="variable">$name</span>);
+<span class="function">var_dump</span>(<span class="variable">$age</span>);
+<span class="function">var_dump</span>(<span class="variable">$is_admin</span>);
+?&gt;
+                        </code></pre>
+                        </div>
+                    `
+                },
+                 'operators': {
+                    title: 'Operators',
+                    html: `
+                        <h2 class="text-3xl font-bold text-white mb-4">PHP Operators</h2>
+                        <p class="text-lg text-gray-400 mb-6">Operators are used to perform operations on variables and values.</p>
+                        
+                        <h3 class="text-2xl font-semibold text-white mb-3">Arithmetic Operators</h3>
+                        <p class="text-gray-400 mb-4">Used for common mathematical operations.</p>
+                        <div class="code-block">
+                        <pre><button class="copy-btn">Copy</button><code class="php language-php">
+<span class="variable">$x</span> = <span class="number">10</span>; <span class="variable">$y</span> = <span class="number">5</span>;
+<span class="keyword">echo</span> <span class="variable">$x</span> + <span class="variable">$y</span>; <span class="comment">// Addition: 15</span>
+<span class="keyword">echo</span> <span class="variable">$x</span> - <span class="variable">$y</span>; <span class="comment">// Subtraction: 5</span>
+<span class="keyword">echo</span> <span class="variable">$x</span> * <span class="variable">$y</span>; <span class="comment">// Multiplication: 50</span>
+<span class="keyword">echo</span> <span class="variable">$x</span> / <span class="variable">$y</span>; <span class="comment">// Division: 2</span>
+<span class="keyword">echo</span> <span class="variable">$x</span> % <span class="variable">$y</span>; <span class="comment">// Modulus: 0</span>
+                        </code></pre>
+                        </div>
+
+                        <h3 class="text-2xl font-semibold text-white mt-8 mb-3">Comparison Operators</h3>
+                        <p class="text-gray-400 mb-4">Used to compare two values.</p>
+                         <div class="code-block">
+                        <pre><button class="copy-btn">Copy</button><code class="php language-php">
+<span class="variable">$a</span> = <span class="number">5</span>; <span class="variable">$b</span> = <span class="string">"5"</span>;
+<span class="function">var_dump</span>(<span class="variable">$a</span> == <span class="variable">$b</span>);  <span class="comment">// Equal (value): bool(true)</span>
+<span class="function">var_dump</span>(<span class="variable">$a</span> === <span class="variable">$b</span>); <span class="comment">// Identical (value and type): bool(false)</span>
+<span class="function">var_dump</span>(<span class="variable">$a</span> != <span class="variable">$b</span>); <span class="comment">// Not equal: bool(false)</span>
+<span class="function">var_dump</span>(<span class="variable">$a</span> > <span class="number">3</span>);   <span class="comment">// Greater than: bool(true)</span>
+                        </code></pre>
+                        </div>
+
+                        <h3 class="text-2xl font-semibold text-white mt-8 mb-3">Logical Operators</h3>
+                        <p class="text-gray-400 mb-4">Used to combine conditional statements.</p>
+                        <div class="code-block">
+                        <pre><button class="copy-btn">Copy</button><code class="php language-php">
+<span class="variable">$user_logged_in</span> = <span class="keyword">true</span>;
+<span class="variable">$user_is_admin</span> = <span class="keyword">false</span>;
+
+<span class="keyword">if</span> (<span class="variable">$user_logged_in</span> && <span class="variable">$user_is_admin</span>) { <span class="comment">// and</span>
+    <span class="keyword">echo</span> <span class="string">"Welcome Admin!"</span>;
+}
+
+<span class="keyword">if</span> (<span class="variable">$user_logged_in</span> || <span class="variable">$user_is_admin</span>) { <span class="comment">// or</span>
+    <span class="keyword">echo</span> <span class="string">"Welcome User!"</span>;
+}
+
+<span class="keyword">if</span> (!<span class="variable">$user_is_admin</span>) { <span class="comment">// not</span>
+    <span class="keyword">echo</span> <span class="string">"You are not an admin."</span>;
+}
+                        </code></pre>
+                        </div>
+                    `
+                },
+                'control-structures': {
+                    title: 'Control Structures',
+                    html: `
+                        <h2 class="text-3xl font-bold text-white mb-4">Conditional Statements</h2>
+                        <p class="text-lg text-gray-400 mb-6">Control structures allow you to control the flow of your code's execution.</p>
+                        
+                        <h3 class="text-2xl font-semibold text-white mb-3">if, elseif, else</h3>
+                        <p class="text-gray-400 mb-4">Execute code based on different conditions.</p>
+                        <div class="code-block">
+                        <pre><button class="copy-btn">Copy</button><code class="php language-php">
+<span class="variable">$time</span> = <span class="function">date</span>(<span class="string">"H"</span>);
+
+<span class="keyword">if</span> (<span class="variable">$time</span> < <span class="string">"12"</span>) {
+    <span class="keyword">echo</span> <span class="string">"Good morning!"</span>;
+} <span class="keyword">elseif</span> (<span class="variable">$time</span> < <span class="string">"18"</span>) {
+    <span class="keyword">echo</span> <span class="string">"Good afternoon!"</span>;
+} <span class="keyword">else</span> {
+    <span class="keyword">echo</span> <span class="string">"Good evening!"</span>;
+}
+                        </code></pre>
+                        </div>
+
+                        <h3 class="text-2xl font-semibold text-white mt-8 mb-3">switch</h3>
+                        <p class="text-gray-400 mb-4">Selects one of many blocks of code to be executed.</p>
+                        <div class="code-block">
+                        <pre><button class="copy-btn">Copy</button><code class="php language-php">
+<span class="variable">$fav_color</span> = <span class="string">"red"</span>;
+
+<span class="keyword">switch</span> (<span class="variable">$fav_color</span>) {
+    <span class="keyword">case</span> <span class="string">"red"</span>:
+        <span class="keyword">echo</span> <span class="string">"Your favorite color is red!"</span>;
+        <span class="keyword">break</span>;
+    <span class="keyword">case</span> <span class="string">"blue"</span>:
+        <span class="keyword">echo</span> <span class="string">"Your favorite color is blue!"</span>;
+        <span class="keyword">break</span>;
+    <span class="keyword">default</span>:
+        <span class="keyword">echo</span> <span class="string">"Your favorite color is neither red nor blue!"</span>;
+}
+                        </code></pre>
+                        </div>
+
+                        <h2 class="text-3xl font-bold text-white mt-8 mb-4">Loops</h2>
+                        <p class="text-lg text-gray-400 mb-6">Loops are used to execute the same block of code again and again, as long as a certain condition is true.</p>
+
+                        <h3 class="text-2xl font-semibold text-white mb-3">while & do...while</h3>
+                        <div class="code-block">
+                        <pre><button class="copy-btn">Copy</button><code class="php language-php">
+<span class="comment">// while loop</span>
+<span class="variable">$i</span> = <span class="number">1</span>;
+<span class="keyword">while</span> (<span class="variable">$i</span> <= <span class="number">5</span>) {
+    <span class="keyword">echo</span> <span class="string">"The number is: $i &lt;br&gt;"</span>;
+    <span class="variable">$i</span>++;
+}
+
+<span class="comment">// do...while loop (always executes at least once)</span>
+<span class="variable">$j</span> = <span class="number">1</span>;
+<span class="keyword">do</span> {
+    <span class="keyword">echo</span> <span class="string">"The number is: $j &lt;br&gt;"</span>;
+    <span class="variable">$j</span>++;
+} <span class="keyword">while</span> (<span class="variable">$j</span> <= <span class="number">5</span>);
+                        </code></pre>
+                        </div>
+
+                        <h3 class="text-2xl font-semibold text-white mt-8 mb-3">for & foreach</h3>
+                         <div class="code-block">
+                        <pre><button class="copy-btn">Copy</button><code class="php language-php">
+<span class="comment">// for loop</span>
+<span class="keyword">for</span> (<span class="variable">$i</span> = <span class="number">0</span>; <span class="variable">$i</span> < <span class="number">5</span>; <span class="variable">$i</span>++) {
+    <span class="keyword">echo</span> <span class="string">"Number: $i &lt;br&gt;"</span>;
+}
+
+<span class="comment">// foreach loop (for arrays)</span>
+<span class="variable">$colors</span> = [<span class="string">"red"</span>, <span class="string">"green"</span>, <span class="string">"blue"</span>];
+<span class="keyword">foreach</span> (<span class="variable">$colors</span> <span class="keyword">as</span> <span class="variable">$color</span>) {
+    <span class="keyword">echo</span> <span class="string">"$color &lt;br&gt;"</span>;
+}
+                        </code></pre>
+                        </div>
+                    `
+                },
+                'functions': {
+                    title: 'Functions',
+                    html: `
+                        <h2 class="text-3xl font-bold text-white mb-4">PHP Functions</h2>
+                        <p class="text-lg text-gray-400 mb-6">A function is a block of statements that can be used repeatedly in a program. A function will not execute automatically when a page loads; it will be executed by a call to the function.</p>
+                        
+                        <h3 class="text-2xl font-semibold text-white mb-3">Creating a User-Defined Function</h3>
+                        <p class="text-gray-400 mb-4">A function declaration starts with the word <code>function</code>.</p>
+                        <div class="code-block">
+                        <pre><button class="copy-btn">Copy</button><code class="php language-php">
+<span class="comment">// A simple function</span>
+<span class="keyword">function</span> <span class="function">sayHello</span>() {
+    <span class="keyword">echo</span> <span class="string">"Hello!"</span>;
+}
+
+<span class="function">sayHello</span>(); <span class="comment">// Call the function</span>
+                        </code></pre>
+                        </div>
+
+                        <h3 class="text-2xl font-semibold text-white mt-8 mb-3">Function Arguments and Return Values</h3>
+                        <p class="text-gray-400 mb-4">Information can be passed to functions through arguments. A function can also return a value using the <code>return</code> statement.</p>
+                        <div class="code-block">
+                        <pre><button class="copy-btn">Copy</button><code class="php language-php">
+<span class="comment">// Function with an argument</span>
+<span class="keyword">function</span> <span class="function">greetUser</span>(<span class="variable">$name</span>) {
+    <span class="keyword">echo</span> <span class="string">"Hello, $name!"</span>;
+}
+
+<span class="function">greetUser</span>(<span class="string">"Alice"</span>);
+
+<span class="comment">// Function that returns a value</span>
+<span class="keyword">function</span> <span class="function">add</span>(<span class="variable">$num1</span>, <span class="variable">$num2</span>) {
+    <span class="keyword">return</span> <span class="variable">$num1</span> + <span class="variable">$num2</span>;
+}
+
+<span class="variable">$sum</span> = <span class="function">add</span>(<span class="number">5</span>, <span class="number">10</span>);
+<span class="keyword">echo</span> <span class="string">"Sum: "</span> . <span class="variable">$sum</span>;
+                        </code></pre>
+                        </div>
+                        
+                        <h3 class="text-2xl font-semibold text-white mt-8 mb-3">Type Hinting (Strict Types)</h3>
+                        <p class="text-gray-400 mb-4">Starting with PHP 7, you can add type declarations to arguments and return values. This helps create more robust code. You can also enable "strict mode" to enforce these types.</p>
+                        <div class="code-block">
+                        <pre><button class="copy-btn">Copy</button><code class="php language-php">
+&lt;?php
+<span class="comment">// Enable strict typing</span>
+<span class="keyword">declare</span>(strict_types=<span class="number">1</span>); 
+
+<span class="keyword">function</span> <span class="function">calculateSum</span>(<span class="keyword">int</span> <span class="variable">$a</span>, <span class="keyword">int</span> <span class="variable">$b</span>) : <span class="keyword">int</span> {
+    <span class="keyword">return</span> <span class="variable">$a</span> + <span class="variable">$b</span>;
+}
+
+<span class="comment">// This will work</span>
+<span class="keyword">echo</span> <span class="function">calculateSum</span>(<span class="number">5</span>, <span class="number">10</span>);
+
+<span class="comment">// This will cause a TypeError in strict mode</span>
+<span class="comment">// echo calculateSum(5, "5 days");</span>
+?&gt;
+                        </code></pre>
+                        </div>
+                    `
+                },
+                'arrays': {
+                    title: 'Arrays',
+                    html: `
+                        <h2 class="text-3xl font-bold text-white mb-4">PHP Arrays</h2>
+                        <p class="text-lg text-gray-400 mb-6">An array stores multiple values in one single variable.</p>
+
+                        <h3 class="text-2xl font-semibold text-white mb-3">Indexed Arrays</h3>
+                        <p class="text-gray-400 mb-4">Arrays with a numeric index.</p>
+                        <div class="code-block">
+                        <pre><button class="copy-btn">Copy</button><code class="php language-php">
+<span class="variable">$cars</span> = [<span class="string">"Volvo"</span>, <span class="string">"BMW"</span>, <span class="string">"Toyota"</span>];
+<span class="keyword">echo</span> <span class="string">"I like "</span> . <span class="variable">$cars</span>[<span class="number">0</span>] . <span class="string">", "</span> . <span class="variable">$cars</span>[<span class="number">1</span>] . <span class="string">" and "</span> . <span class="variable">$cars</span>[<span class="number">2</span>] . <span class="string">"."</span>;
+
+<span class="comment">// Get array length</span>
+<span class="keyword">echo</span> <span class="string">"Array length is: "</span> . <span class="function">count</span>(<span class="variable">$cars</span>);
+                        </code></pre>
+                        </div>
+
+                        <h3 class="text-2xl font-semibold text-white mt-8 mb-3">Associative Arrays</h3>
+                        <p class="text-gray-400 mb-4">Arrays with named keys that you assign to them.</p>
+                        <div class="code-block">
+                        <pre><button class="copy-btn">Copy</button><code class="php language-php">
+<span class="variable">$age</span> = [<span class="string">"Peter"</span> => <span class="number">35</span>, <span class="string">"Ben"</span> => <span class="number">37</span>, <span class="string">"Joe"</span> => <span class="number">43</span>];
+<span class="keyword">echo</span> <span class="string">"Peter is "</span> . <span class="variable">$age</span>[<span class="string">'Peter'</span>] . <span class="string">" years old."</span>;
+
+<span class="comment">// Loop through an associative array</span>
+<span class="keyword">foreach</span>(<span class="variable">$age</span> <span class="keyword">as</span> <span class="variable">$name</span> => <span class="variable">$years</span>) {
+    <span class="keyword">echo</span> <span class="string">"Key=$name, Value=$years&lt;br&gt;"</span>;
+}
+                        </code></pre>
+                        </div>
+                        
+                        <h3 class="text-2xl font-semibold text-white mt-8 mb-3">Multidimensional Arrays</h3>
+                        <p class="text-gray-400 mb-4">An array containing one or more arrays.</p>
+                        <div class="code-block">
+                        <pre><button class="copy-btn">Copy</button><code class="php language-php">
+<span class="variable">$cars</span> = [
+    [<span class="string">"Volvo"</span>, <span class="number">22</span>, <span class="number">18</span>],
+    [<span class="string">"BMW"</span>, <span class="number">15</span>, <span class="number">13</span>],
+    [<span class="string">"Saab"</span>, <span class="number">5</span>, <span class="number">2</span>],
+    [<span class="string">"Land Rover"</span>, <span class="number">17</span>, <span class="number">15</span>]
+];
+    
+<span class="keyword">echo</span> <span class="variable">$cars</span>[<span class="number">0</span>][<span class="number">0</span>] . <span class="string">": In stock: "</span> . <span class="variable">$cars</span>[<span class="number">0</span>][<span class="number">1</span>] . <span class="string">", sold: "</span> . <span class="variable">$cars</span>[<span class="number">0</span>][<span class="number">2</span>] . <span class="string">".&lt;br&gt;"</span>;
+                        </code></pre>
+                        </div>
+                    `
+                },
+                'strings': {
+                    title: 'String Manipulation',
+                    html: `
+                        <h2 class="text-3xl font-bold text-white mb-4">Common String Functions</h2>
+                        <p class="text-lg text-gray-400 mb-6">PHP provides a rich set of built-in functions to manipulate strings.</p>
+                        <div class="code-block">
+                        <pre><button class="copy-btn">Copy</button><code class="php language-php">
+<span class="variable">$my_string</span> = <span class="string">"Hello World"</span>;
+
+<span class="comment">// Get the length of a string</span>
+<span class="keyword">echo</span> <span class="function">strlen</span>(<span class="variable">$my_string</span>); <span class="comment">// Outputs: 11</span>
+<span class="keyword">echo</span> <span class="string">'&lt;br&gt;'</span>;
+
+<span class="comment">// Count the number of words</span>
+<span class="keyword">echo</span> <span class="function">str_word_count</span>(<span class="variable">$my_string</span>); <span class="comment">// Outputs: 2</span>
+<span class="keyword">echo</span> <span class="string">'&lt;br&gt;'</span>;
+
+<span class="comment">// Reverse a string</span>
+<span class="keyword">echo</span> <span class="function">strrev</span>(<span class="variable">$my_string</span>); <span class="comment">// Outputs: dlroW olleH</span>
+<span class="keyword">echo</span> <span class="string">'&lt;br&gt;'</span>;
+
+<span class="comment">// Replace text within a string</span>
+<span class="keyword">echo</span> <span class="function">str_replace</span>(<span class="string">"World"</span>, <span class="string">"PHP"</span>, <span class="variable">$my_string</span>); <span class="comment">// Outputs: Hello PHP</span>
+                        </code></pre>
+                        </div>
+                    `
+                },
+                'forms': {
+                    title: 'Handling Forms',
+                    html: `
+                        <h2 class="text-3xl font-bold text-white mb-4">PHP Form Handling</h2>
+                        <p class="text-lg text-gray-400 mb-6">One of the most powerful features of PHP is its ability to handle HTML forms. When a user submits a form, the data is sent to a PHP script for processing.</p>
+
+                        <h3 class="text-2xl font-semibold text-white mb-3">The HTML Form</h3>
+                        <p class="text-gray-400 mb-4">Here is a simple HTML form that sends data to a file named <code>welcome.php</code> using the <code>POST</code> method.</p>
+                        <div class="code-block">
+                        <pre><button class="copy-btn">Copy</button><code class="language-html">
+&lt;!-- index.html --&gt;
+&lt;form action="welcome.php" method="post"&gt;
+    Name: &lt;input type="text" name="name"&gt;&lt;br&gt;
+    E-mail: &lt;input type="text" name="email"&gt;&lt;br&gt;
+    &lt;input type="submit"&gt;
+&lt;/form&gt;
+                        </code></pre>
+                        </div>
+                        
+                        <h3 class="text-2xl font-semibold text-white mt-8 mb-3">The PHP Script (using <code>$_POST</code>)</h3>
+                        <p class="text-gray-400 mb-4">The <code>welcome.php</code> script can now access the form data using the <code>$_POST</code> superglobal variable.</p>
+                        <div class="code-block">
+                        <pre><button class="copy-btn">Copy</button><code class="php language-php">
+&lt;!-- welcome.php --&gt;
+&lt;html&gt;
+&lt;body&gt;
+
+Welcome &lt;?php <span class="keyword">echo</span> <span class="variable">$_POST</span>[<span class="string">'name'</span>]; ?&gt;&lt;br&gt;
+Your email address is: &lt;?php <span class="keyword">echo</span> <span class="variable">$_POST</span>[<span class="string">'email'</span>]; ?&gt;
+
+&lt;/body&gt;
+&lt;/html&gt;
+                        </code></pre>
+                        </div>
+
+                        <h3 class="text-2xl font-semibold text-white mt-8 mb-3">GET vs. POST</h3>
+                        <ul class="list-disc list-inside space-y-2 text-gray-400 mb-6">
+                            <li><strong>GET:</strong> Form data is sent in the URL. There is a limit on the amount of data, and it's visible to everyone (in the address bar). Use for non-sensitive data, like search queries.</li>
+                            <li><strong>POST:</strong> Form data is sent in the HTTP request body. It's not visible in the URL and has no limits on data size. Use for sensitive data and file uploads.</li>
+                        </ul>
+                        
+                        <h3 class="text-2xl font-semibold text-white mt-8 mb-3">Form Validation & Security</h3>
+                        <p class="text-gray-400 mb-4">It is <strong>CRITICAL</strong> to validate and sanitize user input before using it. Never trust data submitted by a user.</p>
+                        <div class="code-block">
+                        <pre><button class="copy-btn">Copy</button><code class="php language-php">
+<span class="comment">// A better way to handle form data</span>
+<span class="variable">$name</span> = <span class="string">""</span>;
+<span class="keyword">if</span> (<span class="function">isset</span>(<span class="variable">$_POST</span>[<span class="string">'name'</span>])) {
+    <span class="comment">// htmlspecialchars prevents XSS attacks</span>
+    <span class="variable">$name</span> = <span class="function">htmlspecialchars</span>(<span class="variable">$_POST</span>[<span class="string">'name'</span>]);
+}
+
+<span class="keyword">echo</span> <span class="string">"Welcome, "</span> . <span class="variable">$name</span>;
+                        </code></pre>
+                        </div>
+                    `
+                },
+                'superglobals': {
+                    title: 'Superglobals',
+                    html: `
+                        <h2 class="text-3xl font-bold text-white mb-4">PHP Superglobals</h2>
+                        <p class="text-lg text-gray-400 mb-6">Superglobals are built-in variables that are always available in all scopes. You don't need to declare them or use the <code>global</code> keyword.</p>
+
+                        <ul class="list-disc list-inside space-y-3 text-gray-400">
+                            <li><code>$GLOBALS</code>: An associative array containing references to all variables which are currently defined in the global scope.</li>
+                            <li><code>$_SERVER</code>: Contains information such as headers, paths, and script locations.</li>
+                            <li><code>$_GET</code>: An associative array of variables passed to the current script via the URL parameters.</li>
+                            <li><code>$_POST</code>: An associative array of variables passed to the current script via the HTTP POST method.</li>
+                            <li><code>$_FILES</code>: An associative array of items uploaded to the current script via the HTTP POST method.</li>
+                            <li><code>$_COOKIE</code>: An associative array of variables passed to the current script via HTTP Cookies.</li>
+                            <li><code>$_SESSION</code>: An associative array containing session variables available to the current script.</li>
+                            <li><code>$_REQUEST</code>: An associative array that contains the contents of <code>$_GET</code>, <code>$_POST</code>, and <code>$_COOKIE</code>.</li>
+                        </ul>
+                        
+                        <h3 class="text-2xl font-semibold text-white mt-8 mb-3">Example: Using <code>$_SERVER</code></h3>
+                        <div class="code-block">
+                        <pre><button class="copy-btn">Copy</button><code class="php language-php">
+<span class="keyword">echo</span> <span class="variable">$_SERVER</span>[<span class="string">'PHP_SELF'</span>]; <span class="comment">// Returns the filename of the currently executing script</span>
+<span class="keyword">echo</span> <span class="string">'&lt;br&gt;'</span>;
+<span class="keyword">echo</span> <span class="variable">$_SERVER</span>[<span class="string">'SERVER_NAME'</span>]; <span class="comment">// Returns the name of the host server</span>
+<span class="keyword">echo</span> <span class="string">'&lt;br&gt;'</span>;
+<span class="keyword">echo</span> <span class="variable">$_SERVER</span>[<span class="string">'HTTP_HOST'</span>]; <span class="comment">// Returns the Host header from the current request</span>
+<span class="keyword">echo</span> <span class="string">'&lt;br&gt;'</span>;
+<span class="keyword">echo</span> <span class="variable">$_SERVER</span>[<span class="string">'REQUEST_METHOD'</span>]; <span class="comment">// Returns the request method used (e.g., GET, POST)</span>
+                        </code></pre>
+                        </div>
+                    `
+                },
+                'oop-intro': {
+                    title: 'Intro to OOP',
+                    html: `
+                        <h2 class="text-3xl font-bold text-white mb-4">Object-Oriented Programming in PHP</h2>
+                        <p class="text-lg text-gray-400 mb-6">OOP is a programming paradigm based on the concept of "objects", which can contain data (in the form of fields, often known as attributes or properties) and code (in the form of procedures, often known as methods).</p>
+
+                        <h3 class="text-2xl font-semibold text-white mb-3">Classes and Objects</h3>
+                        <p class="text-gray-400 mb-4">A <strong>class</strong> is a template for objects, and an <strong>object</strong> is an instance of a class. When the individual objects are created, they inherit all the properties and behaviors from the class, but each object will have different values for the properties.</p>
+                        
+                        <div class="code-block">
+                        <pre><button class="copy-btn">Copy</button><code class="php language-php">
+<span class="keyword">class</span> <span class="function">Car</span> {
+    <span class="comment">// Properties</span>
+    <span class="keyword">public</span> <span class="variable">$color</span>;
+    <span class="keyword">public</span> <span class="variable">$model</span>;
+
+    <span class="comment">// Constructor Method</span>
+    <span class="keyword">public</span> <span class="keyword">function</span> <span class="function">__construct</span>(<span class="variable">$color</span>, <span class="variable">$model</span>) {
+        <span class="variable">$this</span>->color = <span class="variable">$color</span>;
+        <span class="variable">$this</span>->model = <span class="variable">$model</span>;
+    }
+
+    <span class="comment">// Method</span>
+    <span class="keyword">public</span> <span class="keyword">function</span> <span class="function">getMessage</span>() {
+        <span class="keyword">return</span> <span class="string">"My car is a "</span> . <span class="variable">$this</span>->color . <span class="string">" "</span> . <span class="variable">$this</span>->model . <span class="string">"!"</span>;
+    }
+}
+
+<span class="comment">// Create an object (instance) of the Car class</span>
+<span class="variable">$myCar</span> = <span class="keyword">new</span> <span class="function">Car</span>(<span class="string">"black"</span>, <span class="string">"Volvo"</span>);
+<span class="keyword">echo</span> <span class="variable">$myCar</span>-><span class="function">getMessage</span>();
+<span class="keyword">echo</span> <span class="string">'&lt;br&gt;'</span>;
+
+<span class="variable">$anotherCar</span> = <span class="keyword">new</span> <span class="function">Car</span>(<span class="string">"red"</span>, <span class="string">"Toyota"</span>);
+<span class="keyword">echo</span> <span class="variable">$anotherCar</span>-><span class="function">getMessage</span>();
+                        </code></pre>
+                        </div>
+                    `
+                },
+                 'oop-inheritance': {
+                    title: 'Inheritance',
+                    html: `
+                        <h2 class="text-3xl font-bold text-white mb-4">OOP Inheritance</h2>
+                        <p class="text-lg text-gray-400 mb-6">Inheritance in OOP is when a class derives from another class. The child class will inherit all the public and protected properties and methods from the parent class. In addition, it can have its own properties and methods.</p>
+                        
+                        <p class="text-gray-400 mb-4">An inherited class is defined by using the <code>extends</code> keyword.</p>
+
+                        <div class="code-block">
+                        <pre><button class="copy-btn">Copy</button><code class="php language-php">
+<span class="comment">// Parent class</span>
+<span class="keyword">class</span> <span class="function">Fruit</span> {
+    <span class="keyword">public</span> <span class="variable">$name</span>;
+    <span class="keyword">public</span> <span class="variable">$color</span>;
+
+    <span class="keyword">public</span> <span class="keyword">function</span> <span class="function">__construct</span>(<span class="variable">$name</span>, <span class="variable">$color</span>) {
+        <span class="variable">$this</span>->name = <span class="variable">$name</span>;
+        <span class="variable">$this</span>->color = <span class="variable">$color</span>;
+    }
+
+    <span class="keyword">public</span> <span class="keyword">function</span> <span class="function">intro</span>() {
+        <span class="keyword">echo</span> <span class="string">"The fruit is {$this->name} and the color is {$this->color}."</span>;
+    }
+}
+
+<span class="comment">// Child class inherits from Fruit</span>
+<span class="keyword">class</span> <span class="function">Strawberry</span> <span class="keyword">extends</span> <span class="function">Fruit</span> {
+    <span class="keyword">public</span> <span class="variable">$weight</span>;
+
+    <span class="keyword">public</span> <span class="keyword">function</span> <span class="function">__construct</span>(<span class="variable">$name</span>, <span class="variable">$color</span>, <span class="variable">$weight</span>) {
+        <span class="comment">// Call the parent constructor</span>
+        <span class="keyword">parent</span>::<span class="function">__construct</span>(<span class="variable">$name</span>, <span class="variable">$color</span>);
+        <span class="variable">$this</span>->weight = <span class="variable">$weight</span>;
+    }
+    
+    <span class="comment">// Overriding the parent method</span>
+    <span class="keyword">public</span> <span class="keyword">function</span> <span class="function">intro</span>() {
+        <span class="keyword">echo</span> <span class="string">"The fruit is {$this->name}, the color is {$this->color}, and the weight is {$this->weight} grams."</span>;
+    }
+}
+
+<span class="variable">$strawberry</span> = <span class="keyword">new</span> <span class="function">Strawberry</span>(<span class="string">"Strawberry"</span>, <span class="string">"red"</span>, <span class="number">50</span>);
+<span class="variable">$strawberry</span>-><span class="function">intro</span>();
+                        </code></pre>
+                        </div>
+                    `
+                },
+                 'oop-advanced': {
+                    title: 'Advanced OOP Concepts',
+                    html: `
+                        <h2 class="text-3xl font-bold text-white mb-4">Advanced OOP</h2>
+                        <p class="text-lg text-gray-400 mb-6">Let's explore some more advanced but essential OOP concepts in PHP.</p>
+
+                        <h3 class="text-2xl font-semibold text-white mb-3">Access Modifiers</h3>
+                        <p class="text-gray-400 mb-4">Control the visibility of properties and methods.</p>
+                        <ul class="list-disc list-inside space-y-2 text-gray-400 mb-6">
+                            <li><code>public</code> - The property or method can be accessed from everywhere. This is the default.</li>
+                            <li><code>protected</code> - The property or method can be accessed within the class and by classes derived from that class.</li>
+                            <li><code>private</code> - The property or method can ONLY be accessed within the class.</li>
+                        </ul>
+                        
+                        <h3 class="text-2xl font-semibold text-white mt-8 mb-3">Abstract Classes</h3>
+                        <p class="text-gray-400 mb-4">An abstract class is a class that contains at least one abstract method. An abstract method is a method that is declared, but not implemented in the code. An abstract class cannot be instantiated. Its main purpose is to be extended by other classes.</p>
+                        <div class="code-block">
+                        <pre><button class="copy-btn">Copy</button><code class="php language-php">
+<span class="keyword">abstract</span> <span class="keyword">class</span> <span class="function">Animal</span> {
+    <span class="keyword">abstract</span> <span class="keyword">public</span> <span class="keyword">function</span> <span class="function">makeSound</span>();
+}
+
+<span class="keyword">class</span> <span class="function">Dog</span> <span class="keyword">extends</span> <span class="function">Animal</span> {
+    <span class="keyword">public</span> <span class="keyword">function</span> <span class="function">makeSound</span>() {
+        <span class="keyword">return</span> <span class="string">"Woof"</span>;
+    }
+}
+                        </code></pre>
+                        </div>
+
+                        <h3 class="text-2xl font-semibold text-white mt-8 mb-3">Interfaces</h3>
+                        <p class="text-gray-400 mb-4">Interfaces allow you to specify what methods a class should implement. They make it easy to use a variety of different classes in the same way. A class can implement multiple interfaces.</p>
+                         <div class="code-block">
+                        <pre><button class="copy-btn">Copy</button><code class="php language-php">
+<span class="keyword">interface</span> <span class="function">Editable</span> {
+    <span class="keyword">public</span> <span class="keyword">function</span> <span class="function">setContent</span>(<span class="variable">$content</span>);
+}
+
+<span class="keyword">class</span> <span class="function">BlogPost</span> <span class="keyword">implements</span> <span class="function">Editable</span> {
+    <span class="keyword">private</span> <span class="variable">$content</span>;
+
+    <span class="keyword">public</span> <span class="keyword">function</span> <span class="function">setContent</span>(<span class="variable">$content</span>) {
+        <span class="variable">$this</span>->content = <span class="variable">$content</span>;
+    }
+}
+                        </code></pre>
+                        </div>
+
+                        <h3 class="text-2xl font-semibold text-white mt-8 mb-3">Traits</h3>
+                        <p class="text-gray-400 mb-4">Traits are a mechanism for code reuse in single inheritance languages such as PHP. A Trait is intended to reduce some limitations of single inheritance by enabling a developer to reuse sets of methods freely in several independent classes living in different class hierarchies.</p>
+                        <div class="code-block">
+                        <pre><button class="copy-btn">Copy</button><code class="php language-php">
+<span class="keyword">trait</span> <span class="function">Logger</span> {
+    <span class="keyword">public</span> <span class="keyword">function</span> <span class="function">log</span>(<span class="variable">$message</span>) {
+        <span class="keyword">echo</span> <span class="string">"LOG: "</span> . <span class="variable">$message</span>;
+    }
+}
+
+<span class="keyword">class</span> <span class="function">UserService</span> {
+    <span class="keyword">use</span> <span class="function">Logger</span>;
+
+    <span class="keyword">public</span> <span class="keyword">function</span> <span class="function">createUser</span>() {
+        <span class="variable">$this</span>-><span class="function">log</span>(<span class="string">"User created"</span>);
+    }
+}
+                        </code></pre>
+                        </div>
+                    `
+                },
+                 'databases': {
+                    title: 'Database Interaction (PDO)',
+                    html: `
+                        <h2 class="text-3xl font-bold text-white mb-4">Connecting to Databases with PDO</h2>
+                        <p class="text-lg text-gray-400 mb-6">PHP Data Objects (PDO) is a database access layer providing a uniform method of access to multiple databases. It is the recommended, modern way to interact with databases in PHP as it helps prevent SQL injection attacks through prepared statements.</p>
+
+                        <h3 class="text-2xl font-semibold text-white mb-3">Connecting to a Database</h3>
+                        <p class="text-gray-400 mb-4">You need the database name, server name, username, and password.</p>
+                        <div class="code-block">
+                        <pre><button class="copy-btn">Copy</button><code class="php language-php">
+<span class="variable">$servername</span> = <span class="string">"localhost"</span>;
+<span class="variable">$username</span> = <span class="string">"root"</span>;
+<span class="variable">$password</span> = <span class="string">""</span>;
+<span class="variable">$dbname</span> = <span class="string">"my_database"</span>;
+
+<span class="keyword">try</span> {
+    <span class="variable">$conn</span> = <span class="keyword">new</span> <span class="function">PDO</span>(<span class="string">"mysql:host=$servername;dbname=$dbname"</span>, <span class="variable">$username</span>, <span class="variable">$password</span>);
+    <span class="comment">// Set the PDO error mode to exception</span>
+    <span class="variable">$conn</span>-><span class="function">setAttribute</span>(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    <span class="keyword">echo</span> <span class="string">"Connected successfully"</span>;
+} <span class="keyword">catch</span>(PDOException <span class="variable">$e</span>) {
+    <span class="keyword">echo</span> <span class="string">"Connection failed: "</span> . <span class="variable">$e</span>-><span class="function">getMessage</span>();
+}
+                        </code></pre>
+                        </div>
+
+                        <h3 class="text-2xl font-semibold text-white mt-8 mb-3">Fetching Data with Prepared Statements</h3>
+                        <p class="text-gray-400 mb-4">Prepared statements are crucial for security.</p>
+                        <div class="code-block">
+                        <pre><button class="copy-btn">Copy</button><code class="php language-php">
+<span class="comment">// Assume $conn is our PDO connection object</span>
+<span class="variable">$id</span> = <span class="number">1</span>;
+
+<span class="comment">// Prepare the statement</span>
+<span class="variable">$stmt</span> = <span class="variable">$conn</span>-><span class="function">prepare</span>(<span class="string">"SELECT id, firstname, lastname FROM users WHERE id = :id"</span>);
+
+<span class="comment">// Bind the parameter</span>
+<span class="variable">$stmt</span>-><span class="function">bindParam</span>(<span class="string">':id'</span>, <span class="variable">$id</span>);
+
+<span class="comment">// Execute the query</span>
+<span class="variable">$stmt</span>-><span class="function">execute</span>();
+
+<span class="comment">// Set the resulting array to associative</span>
+<span class="variable">$stmt</span>-><span class="function">setFetchMode</span>(PDO::FETCH_ASSOC);
+
+<span class="comment">// Fetch the results</span>
+<span class="variable">$results</span> = <span class="variable">$stmt</span>-><span class="function">fetchAll</span>();
+
+<span class="comment">// Display results</span>
+<span class="keyword">foreach</span> (<span class="variable">$results</span> <span class="keyword">as</span> <span class="variable">$row</span>) {
+    <span class="keyword">echo</span> <span class="variable">$row</span>[<span class="string">'firstname'</span>] . <span class="string">' '</span> . <span class="variable">$row</span>[<span class="string">'lastname'</span>] . <span class="string">'&lt;br&gt;'</span>;
+}
+                        </code></pre>
+                        </div>
+                        
+                        <h3 class="text-2xl font-semibold text-white mt-8 mb-3">Inserting Data</h3>
+                        <div class="code-block">
+                        <pre><button class="copy-btn">Copy</button><code class="php language-php">
+<span class="variable">$stmt</span> = <span class="variable">$conn</span>-><span class="function">prepare</span>(<span class="string">"INSERT INTO users (firstname, lastname, email) VALUES (:firstname, :lastname, :email)"</span>);
+
+<span class="variable">$firstname</span> = <span class="string">"John"</span>;
+<span class="variable">$lastname</span> = <span class="string">"Doe"</span>;
+<span class="variable">$email</span> = <span class="string">"john.doe@example.com"</span>;
+
+<span class="variable">$stmt</span>-><span class="function">bindParam</span>(<span class="string">':firstname'</span>, <span class="variable">$firstname</span>);
+<span class="variable">$stmt</span>-><span class="function">bindParam</span>(<span class="string">':lastname'</span>, <span class="variable">$lastname</span>);
+<span class="variable">$stmt</span>-><span class="function">bindParam</span>(<span class="string">':email'</span>, <span class="variable">$email</span>);
+
+<span class="variable">$stmt</span>-><span class="function">execute</span>();
+
+<span class="keyword">echo</span> <span class="string">"New record created successfully"</span>;
+                        </code></pre>
+                        </div>
+                    `
+                },
+                 'sessions': {
+                    title: 'Sessions & Cookies',
+                    html: `
+                        <h2 class="text-3xl font-bold text-white mb-4">Sessions & Cookies</h2>
+                        <p class="text-lg text-gray-400 mb-6">Both sessions and cookies are used to store information about the user across multiple page requests.</p>
+                        
+                        <h3 class="text-2xl font-semibold text-white mb-3">Cookies</h3>
+                        <p class="text-gray-400 mb-4">A cookie is a small file that the server embeds on the user's computer. Each time the same computer requests a page with a browser, it will send the cookie too. With PHP, you can both create and retrieve cookie values.</p>
+                        <div class="code-block">
+                        <pre><button class="copy-btn">Copy</button><code class="php language-php">
+<span class="comment">// Set a cookie</span>
+<span class="variable">$cookie_name</span> = <span class="string">"user"</span>;
+<span class="variable">$cookie_value</span> = <span class="string">"John Doe"</span>;
+<span class="function">setcookie</span>(<span class="variable">$cookie_name</span>, <span class="variable">$cookie_value</span>, <span class="function">time</span>() + (<span class="number">86400</span> * <span class="number">30</span>), <span class="string">"/"</span>); <span class="comment">// 86400 = 1 day</span>
+
+<span class="comment">// Retrieve and check a cookie</span>
+<span class="keyword">if</span>(!<span class="function">isset</span>(<span class="variable">$_COOKIE</span>[<span class="variable">$cookie_name</span>])) {
+    <span class="keyword">echo</span> <span class="string">"Cookie named '"</span> . <span class="variable">$cookie_name</span> . <span class="string">"' is not set!"</span>;
+} <span class="keyword">else</span> {
+    <span class="keyword">echo</span> <span class="string">"Cookie '"</span> . <span class="variable">$cookie_name</span> . <span class="string">"' is set!&lt;br&gt;"</span>;
+    <span class="keyword">echo</span> <span class="string">"Value is: "</span> . <span class="variable">$_COOKIE</span>[<span class="variable">$cookie_name</span>];
+}
+                        </code></pre>
+                        </div>
+                        
+                        <h3 class="text-2xl font-semibold text-white mt-8 mb-3">Sessions</h3>
+                        <p class="text-gray-400 mb-4">A session is a way to store information (in variables) to be used across multiple pages. Unlike a cookie, the information is not stored on the user's computer; it is stored on the server.</p>
+                        <p class="text-gray-400 mb-4">You must start the session with <code>session_start()</code> before any HTML is outputted.</p>
+                        <div class="code-block">
+                        <pre><button class="copy-btn">Copy</button><code class="php language-php">
+&lt;?php
+<span class="comment">// Start the session</span>
+<span class="function">session_start</span>();
+?&gt;
+&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;body&gt;
+&lt;?php
+<span class="comment">// Set session variables</span>
+<span class="variable">$_SESSION</span>[<span class="string">"favcolor"</span>] = <span class="string">"green"</span>;
+<span class="variable">$_SESSION</span>[<span class="string">"favanimal"</span>] = <span class="string">"cat"</span>;
+<span class="keyword">echo</span> <span class="string">"Session variables are set.&lt;br&gt;"</span>;
+
+<span class="comment">// Retrieve session data</span>
+<span class="keyword">echo</span> <span class="string">"Favorite color is "</span> . <span class="variable">$_SESSION</span>[<span class="string">"favcolor"</span>] . <span class="string">".&lt;br&gt;"</span>;
+
+<span class="comment">// To destroy a session</span>
+<span class="comment">// session_unset(); // remove all session variables</span>
+<span class="comment">// session_destroy(); // destroy the session</span>
+?&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+                        </code></pre>
+                        </div>
+                    `
+                },
+                 'files': {
+                    title: 'File Handling',
+                    html: `
+                        <h2 class="text-3xl font-bold text-white mb-4">Working with Files</h2>
+                        <p class="text-lg text-gray-400 mb-6">PHP has several functions for creating, reading, uploading, and editing files.</p>
+
+                        <h3 class="text-2xl font-semibold text-white mb-3">Reading a File</h3>
+                        <p class="text-gray-400 mb-4">The <code>file_get_contents()</code> function is an easy way to read the entire contents of a file into a string.</p>
+                        <div class="code-block">
+                        <pre><button class="copy-btn">Copy</button><code class="php language-php">
+<span class="variable">$file_content</span> = <span class="function">file_get_contents</span>(<span class="string">"my_file.txt"</span>);
+<span class="keyword">echo</span> <span class="variable">$file_content</span>;
+                        </code></pre>
+                        </div>
+                        
+                        <h3 class="text-2xl font-semibold text-white mt-8 mb-3">Writing to a File</h3>
+                        <p class="text-gray-400 mb-4">The <code>file_put_contents()</code> function is an easy way to write data to a file. It will create the file if it does not exist.</p>
+                        <div class="code-block">
+                        <pre><button class="copy-btn">Copy</button><code class="php language-php">
+<span class="variable">$content_to_write</span> = <span class="string">"This is a new line of text."</span>;
+<span class="function">file_put_contents</span>(<span class="string">"my_new_file.txt"</span>, <span class="variable">$content_to_write</span>);
+
+<span class="comment">// To append content, use the FILE_APPEND flag</span>
+<span class="variable">$more_content</span> = <span class="string">"\nAnd another line."</span>;
+<span class="function">file_put_contents</span>(<span class="string">"my_new_file.txt"</span>, <span class="variable">$more_content</span>, FILE_APPEND);
+                        </code></pre>
+                        </div>
+                        
+                        <h3 class="text-2xl font-semibold text-white mt-8 mb-3">File Uploads</h3>
+                        <p class="text-gray-400 mb-4">Handling file uploads is a two-step process. First, create an HTML form that allows the user to choose a file. Second, create the PHP script to handle the upload.</p>
+                        <p class="text-gray-400 mb-4"><strong>HTML Form:</strong> Notice the <code>enctype="multipart/form-data"</code> attribute, which is required for file uploads.</p>
+                        <div class="code-block">
+                        <pre><button class="copy-btn">Copy</button><code class="language-html">
+&lt;form action="upload.php" method="post" enctype="multipart/form-data"&gt;
+  Select image to upload:
+  &lt;input type="file" name="fileToUpload" id="fileToUpload"&gt;
+  &lt;input type="submit" value="Upload Image" name="submit"&gt;
+&lt;/form&gt;
+                        </code></pre>
+                        </div>
+                        <p class="text-gray-400 mt-6 mb-4"><strong>PHP Script (upload.php):</strong> This is a simplified example. A real-world script needs more robust validation (checking file size, type, errors, etc.).</p>
+                         <div class="code-block">
+                        <pre><button class="copy-btn">Copy</button><code class="php language-php">
+<span class="variable">$target_dir</span> = <span class="string">"uploads/"</span>;
+<span class="variable">$target_file</span> = <span class="variable">$target_dir</span> . <span class="function">basename</span>(<span class="variable">$_FILES</span>[<span class="string">"fileToUpload"</span>][<span class="string">"name"</span>]);
+
+<span class="comment">// Move the uploaded file from its temporary location to the target directory</span>
+<span class="keyword">if</span> (<span class="function">move_uploaded_file</span>(<span class="variable">$_FILES</span>[<span class="string">"fileToUpload"</span>][<span class="string">"tmp_name"</span>], <span class="variable">$target_file</span>)) {
+    <span class="keyword">echo</span> <span class="string">"The file "</span>. <span class="function">htmlspecialchars</span>(<span class="function">basename</span>(<span class="variable">$_FILES</span>[<span class="string">"fileToUpload"</span>][<span class="string">"name"</span>])) . <span class="string">" has been uploaded."</span>;
+} <span class="keyword">else</span> {
+    <span class="keyword">echo</span> <span class="string">"Sorry, there was an error uploading your file."</span>;
+}
+                        </code></pre>
+                        </div>
+                    `
+                },
+                 'errors': {
+                    title: 'Error Handling',
+                    html: `
+                        <h2 class="text-3xl font-bold text-white mb-4">Error Handling in PHP</h2>
+                        <p class="text-lg text-gray-400 mb-6">Proper error handling is an important part of building a robust web application. PHP provides several ways to handle errors.</p>
+                        
+                        <h3 class="text-2xl font-semibold text-white mb-3">The <code>die()</code> function</h3>
+                        <p class="text-gray-400 mb-4">A simple way to stop script execution and display an error message.</p>
+                        <div class="code-block">
+                        <pre><button class="copy-btn">Copy</button><code class="php language-php">
+<span class="keyword">if</span> (!<span class="function">file_exists</span>(<span class="string">"welcome.txt"</span>)) {
+    <span class="function">die</span>(<span class="string">"File not found"</span>);
+} <span class="keyword">else</span> {
+    <span class="variable">$file</span> = <span class="function">fopen</span>(<span class="string">"welcome.txt"</span>,<span class="string">"r"</span>);
+}
+                        </code></pre>
+                        </div>
+
+                        <h3 class="text-2xl font-semibold text-white mt-8 mb-3">Using Exceptions</h3>
+                        <p class="text-gray-400 mb-4">Exceptions are a more modern and flexible way to handle errors. When an error occurs, the code can "throw" an exception. This exception can then be "caught" by a surrounding <code>try...catch</code> block.</p>
+                        <div class="code-block">
+                        <pre><button class="copy-btn">Copy</button><code class="php language-php">
+<span class="keyword">function</span> <span class="function">divide</span>(<span class="variable">$dividend</span>, <span class="variable">$divisor</span>) {
+    <span class="keyword">if</span> (<span class="variable">$divisor</span> == <span class="number">0</span>) {
+        <span class="keyword">throw</span> <span class="keyword">new</span> <span class="function">Exception</span>(<span class="string">"Division by zero"</span>);
+    }
+    <span class="keyword">return</span> <span class="variable">$dividend</span> / <span class="variable">$divisor</span>;
+}
+
+<span class="keyword">try</span> {
+    <span class="keyword">echo</span> <span class="function">divide</span>(<span class="number">5</span>, <span class="number">0</span>);
+} <span class="keyword">catch</span> (Exception <span class="variable">$e</span>) {
+    <span class="keyword">echo</span> <span class="string">'Caught exception: '</span>,  <span class="variable">$e</span>-><span class="function">getMessage</span>(), <span class="string">"\n"</span>;
+} <span class="keyword">finally</span> {
+    <span class="keyword">echo</span> <span class="string">'This block is always executed.'</span>;
+}
+                        </code></pre>
+                        </div>
+                        
+                        <h3 class="text-2xl font-semibold text-white mt-8 mb-3">Error Reporting</h3>
+                        <p class="text-gray-400 mb-4">During development, it's useful to see all possible errors. You can configure this in your <code>php.ini</code> file or at the top of your script.</p>
+                        <div class="code-block">
+                        <pre><button class="copy-btn">Copy</button><code class="php language-php">
+<span class="comment">// Show all errors (for development only!)</span>
+<span class="function">ini_set</span>(<span class="string">'display_errors'</span>, <span class="string">'1'</span>);
+<span class="function">ini_set</span>(<span class="string">'display_startup_errors'</span>, <span class="string">'1'</span>);
+<span class="function">error_reporting</span>(E_ALL);
+                        </code></pre>
+                        </div>
+                        <p class="text-yellow-400 bg-yellow-900/30 p-4 rounded-md mt-4"><strong>Important:</strong> On a live production server, you should turn off <code>display_errors</code> and instead log errors to a file to avoid exposing sensitive information to users.</p>
+                    `
+                },
+                 'composer': {
+                    title: 'Composer & Dependencies',
+                    html: `
+                        <h2 class="text-3xl font-bold text-white mb-4">What is Composer?</h2>
+                        <p class="text-lg text-gray-400 mb-6">Composer is a dependency manager for PHP. It allows you to declare the libraries your project depends on and it will manage (install/update) them for you.</p>
+
+                        <h3 class="text-2xl font-semibold text-white mb-3">Why Use Composer?</h3>
+                        <ul class="list-disc list-inside space-y-2 text-gray-400 mb-6">
+                            <li><strong>Manage Dependencies:</strong> Easily include third-party libraries (packages) in your project.</li>
+                            <li><strong>Autoloading:</strong> Composer generates an autoloader file that can automatically load your project's classes, so you don't need a long list of <code>require_once</code> statements.</li>
+                            <li><strong>Standardization:</strong> It's the de facto standard for dependency management in the modern PHP ecosystem.</li>
+                        </ul>
+                        
+                        <h3 class="text-2xl font-semibold text-white mt-8 mb-3">Basic Usage</h3>
+                        <p class="text-gray-400 mb-4">Composer is managed from the command line. Here is a typical workflow:</p>
+                        <ol class="list-decimal list-inside space-y-2 text-gray-400 mb-6">
+                            <li><strong>Installation:</strong> Follow the official installation guide on <a href="https://getcomposer.org/" target="_blank" class="text-blue-400 hover:underline">getcomposer.org</a> to install Composer on your system.</li>
+                            <li><strong>Create <code>composer.json</code>:</strong> This file defines your project's dependencies. You can create it manually or by running <code>composer init</code>.</li>
+                            <li><strong>Require a package:</strong> To add a dependency, use the <code>require</code> command. Let's add a popular logging library called 'Monolog'.
+                                <div class="code-block my-2">
+                                <pre><button class="copy-btn">Copy</button><code class="language-bash">
+composer require monolog/monolog
+                                </code></pre>
+                                </div>
+                                This command automatically edits your <code>composer.json</code> and downloads the package into a <code>vendor</code> directory.
+                            </li>
+                            <li><strong>Install dependencies:</strong> If you've cloned a project with a <code>composer.json</code> file, you just need to run <code>composer install</code> to download all the required libraries.</li>
+                            <li><strong>Use the autoloader:</strong> In your PHP script, include the autoloader file. Now you can use classes from the installed packages without manually including their files.
+                            </li>
+                        </ol>
+
+                        <div class="code-block">
+                        <pre><button class="copy-btn">Copy</button><code class="php language-php">
+<span class="comment">// index.php</span>
+<span class="comment">// Include Composer's autoloader</span>
+<span class="keyword">require</span> <span class="string">'vendor/autoload.php'</span>;
+
+<span class="comment">// Import the classes you need</span>
+<span class="keyword">use</span> Monolog\\Logger;
+<span class="keyword">use</span> Monolog\\Handler\\StreamHandler;
+
+<span class="comment">// Create a log channel</span>
+<span class="variable">$log</span> = <span class="keyword">new</span> <span class="function">Logger</span>(<span class="string">'name'</span>);
+<span class="variable">$log</span>-><span class="function">pushHandler</span>(<span class="keyword">new</span> <span class="function">StreamHandler</span>(<span class="string">'app.log'</span>, Logger::WARNING));
+
+<span class="comment">// Add records to the log</span>
+<span class="variable">$log</span>-><span class="function">warning</span>(<span class="string">'This is a warning.'</span>);
+<span class="variable">$log</span>-><span class="function">error</span>(<span class="string">'This is an error.'</span>);
+                        </code></pre>
+                        </div>
+                    `
+                },
+                 'security': {
+                    title: 'Security Best Practices',
+                    html: `
+                        <h2 class="text-3xl font-bold text-white mb-4">Web Application Security is Crucial</h2>
+                        <p class="text-lg text-gray-400 mb-6">Building a secure PHP application requires constant vigilance. Here are some of the most common vulnerabilities and how to prevent them.</p>
+
+                        <h3 class="text-2xl font-semibold text-white mb-3">1. SQL Injection</h3>
+                        <p class="text-gray-400 mb-4"><strong>Threat:</strong> An attacker can manipulate your SQL queries by inserting malicious SQL code into user input. This can be used to read sensitive data, modify data, or even gain administrative control of the database.</p>
+                        <p class="text-gray-400 mb-4"><strong>Prevention:</strong> Always use <strong>prepared statements</strong> with bound parameters (using PDO or MySQLi). Never concatenate or embed user input directly into your SQL queries.</p>
+                        <div class="code-block">
+                        <pre><button class="copy-btn">Copy</button><code class="php language-php">
+<span class="comment">// GOOD: Using prepared statements (secure)</span>
+<span class="variable">$stmt</span> = <span class="variable">$pdo</span>-><span class="function">prepare</span>(<span class="string">'SELECT * FROM users WHERE email = ?'</span>);
+<span class="variable">$stmt</span>-><span class="function">execute</span>([<span class="variable">$email</span>]);
+<span class="variable">$user</span> = <span class="variable">$stmt</span>-><span class="function">fetch</span>();
+
+<span class="comment">// BAD: Concatenating user input (vulnerable to SQL injection!)</span>
+<span class="comment">// $result = $pdo->query("SELECT * FROM users WHERE email = '$email'");</span>
+                        </code></pre>
+                        </div>
+                        
+                        <h3 class="text-2xl font-semibold text-white mt-8 mb-3">2. Cross-Site Scripting (XSS)</h3>
+                        <p class="text-gray-400 mb-4"><strong>Threat:</strong> An attacker injects malicious scripts (usually JavaScript) into a web page, which then gets executed in the browsers of other users. This can be used to steal session cookies, deface websites, or redirect users to malicious sites.</p>
+                        <p class="text-gray-400 mb-4"><strong>Prevention:</strong> Escape all user-provided data before outputting it to HTML. Use the <code>htmlspecialchars()</code> function for this.</p>
+                        <div class="code-block">
+                        <pre><button class="copy-btn">Copy</button><code class="php language-php">
+<span class="comment">// User provides a comment: &lt;script&gt;alert('xss');&lt;/script&gt;</span>
+<span class="variable">$comment</span> = <span class="variable">$_POST</span>[<span class="string">'comment'</span>];
+
+<span class="comment">// GOOD: Escaping output (secure)</span>
+<span class="keyword">echo</span> <span class="function">htmlspecialchars</span>(<span class="variable">$comment</span>, ENT_QUOTES, <span class="string">'UTF-8'</span>);
+<span class="comment">// Output will be the literal text, not an executable script</span>
+
+<span class="comment">// BAD: Echoing raw input (vulnerable to XSS!)</span>
+<span class="comment">// echo $comment;</span>
+                        </code></pre>
+                        </div>
+                        
+                        <h3 class="text-2xl font-semibold text-white mt-8 mb-3">3. Cross-Site Request Forgery (CSRF)</h3>
+                        <p class="text-gray-400 mb-4"><strong>Threat:</strong> An attacker tricks a logged-in user into performing an unwanted action (e.g., changing their email, transferring money) on a different website. The user's browser sends the request with their authentication cookies automatically.</p>
+                        <p class="text-gray-400 mb-4"><strong>Prevention:</strong> Use anti-CSRF tokens. Generate a unique, random token for each user session. Embed this token as a hidden field in your forms. When the form is submitted, verify that the submitted token matches the one stored in the session.</p>
+
+                        <h3 class="text-2xl font-semibold text-white mt-8 mb-3">4. Password Hashing</h3>
+                        <p class="text-gray-400 mb-4"><strong>Threat:</strong> Storing passwords in plain text or using weak hashing algorithms (like MD5 or SHA1) is extremely dangerous. If your database is compromised, all user passwords will be exposed.</p>
+                        <p class="text-gray-400 mb-4"><strong>Prevention:</strong> Use PHP's built-in <code>password_hash()</code> and <code>password_verify()</code> functions. These use the strong, modern Bcrypt algorithm and handle salt generation automatically.</p>
+                        <div class="code-block">
+                        <pre><button class="copy-btn">Copy</button><code class="php language-php">
+<span class="comment">// Hashing a new password</span>
+<span class="variable">$password</span> = <span class="string">'my-secret-password'</span>;
+<span class="variable">$hash</span> = <span class="function">password_hash</span>(<span class="variable">$password</span>, PASSWORD_DEFAULT);
+
+<span class="comment">// Verifying a password on login</span>
+<span class="variable">$submittedPassword</span> = <span class="variable">$_POST</span>[<span class="string">'password'</span>];
+<span class="keyword">if</span> (<span class="function">password_verify</span>(<span class="variable">$submittedPassword</span>, <span class="variable">$hash</span>)) {
+    <span class="keyword">echo</span> <span class="string">'Password is valid!'</span>;
+} <span class="keyword">else</span> {
+    <span class="keyword">echo</span> <span class="string">'Invalid password.'</span>;
+}
+                        </code></pre>
+                        </div>
+                    `
+                },
+                // Add more content objects here
+            };
+
+            // --- DOM Elements ---
+            const navigation = document.getElementById('navigation');
+            const contentDisplay = document.getElementById('content-display');
+            const searchBar = document.getElementById('search-bar');
+            const sidebar = document.getElementById('sidebar');
+            const menuToggle = document.getElementById('menu-toggle');
+
+            // --- Functions ---
+            function renderNavigation(filter = '') {
+                navigation.innerHTML = '';
+                const filterLower = filter.toLowerCase();
+
+                topics.forEach(category => {
+                    const filteredItems = category.items.filter(item => 
+                        item.title.toLowerCase().includes(filterLower) ||
+                        category.category.toLowerCase().includes(filterLower)
+                    );
+
+                    if (filteredItems.length > 0) {
+                        const categoryDiv = document.createElement('div');
+                        categoryDiv.className = 'mb-4';
+                        
+                        const categoryTitle = document.createElement('h3');
+                        categoryTitle.className = 'text-xs uppercase text-gray-500 font-bold mb-2';
+                        categoryTitle.textContent = category.category;
+                        categoryDiv.appendChild(categoryTitle);
+
+                        const ul = document.createElement('ul');
+                        ul.className = 'space-y-1';
+                        
+                        filteredItems.forEach(item => {
+                            const li = document.createElement('li');
+                            const a = document.createElement('a');
+                            a.href = `#${item.id}`;
+                            a.dataset.id = item.id;
+                            a.textContent = item.title;
+                            a.className = 'block px-3 py-2 rounded-md text-gray-400 hover:bg-gray-700 hover:text-white transition-colors duration-200';
+                            li.appendChild(a);
+                            ul.appendChild(li);
+                        });
+
+                        categoryDiv.appendChild(ul);
+                        navigation.appendChild(categoryDiv);
+                    }
+                });
+            }
+
+            function renderContent(id) {
+                if (content[id]) {
+                    contentDisplay.innerHTML = `<div class="bg-gray-800 p-6 md:p-8 rounded-lg">${content[id].html}</div>`;
+                    updateActiveLink(id);
+                    contentDisplay.querySelectorAll('pre').forEach(addCopyButtonFunctionality);
+                } else {
+                    renderContent('intro'); // Default to intro
+                }
+            }
+
+            function updateActiveLink(id) {
+                document.querySelectorAll('#navigation a').forEach(a => {
+                    a.classList.remove('bg-blue-600', 'text-white');
+                    if (a.dataset.id === id) {
+                        a.classList.add('bg-blue-600', 'text-white');
+                    }
+                });
+            }
+
+            function addCopyButtonFunctionality(preElement) {
+                const copyButton = preElement.querySelector('.copy-btn');
+                const codeElement = preElement.querySelector('code');
+                if (copyButton && codeElement) {
+                    copyButton.addEventListener('click', () => {
+                        // Create a temporary textarea to hold the text
+                        const textarea = document.createElement('textarea');
+                        textarea.value = codeElement.innerText;
+                        document.body.appendChild(textarea);
+                        textarea.select();
+                        document.execCommand('copy');
+                        document.body.removeChild(textarea);
+
+                        copyButton.textContent = 'Copied!';
+                        setTimeout(() => {
+                            copyButton.textContent = 'Copy';
+                        }, 2000);
+                    });
+                }
+            }
+
+            // --- Event Listeners ---
+            navigation.addEventListener('click', function(e) {
+                e.preventDefault();
+                if (e.target.tagName === 'A') {
+                    const id = e.target.dataset.id;
+                    window.location.hash = id;
+                    renderContent(id);
+                    // Hide sidebar on mobile after click
+                    sidebar.classList.add('-translate-x-full');
+                }
+            });
+
+            searchBar.addEventListener('input', function(e) {
+                renderNavigation(e.target.value);
+            });
+
+            menuToggle.addEventListener('click', () => {
+                sidebar.classList.toggle('-translate-x-full');
+            });
+            
+            window.addEventListener('hashchange', () => {
+                const id = window.location.hash.substring(1);
+                renderContent(id || 'intro');
+            });
+
+            // --- Initial Load ---
+            renderNavigation();
+            const initialId = window.location.hash.substring(1) || 'intro';
+            renderContent(initialId);
+        });
+    </script>
+</body>
+</html>
